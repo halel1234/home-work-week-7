@@ -23,13 +23,19 @@ class Database:
                 (first_name, last_name, phone, age))
         return True
 
+    def update_customer(self, phone, first_name, last_name, age):
+        if not self.customer_exists(phone):
+            return False
+        with self.con:
+            self.con.execute(
+                'UPDATE Contacts SET first_name = ?, last_name = ?, age = ? WHERE phone = ?',
+                (first_name, last_name, age, phone))
+        return True
+
 
 if __name__ == "__main__":
     db = Database()
-    print(db.customer_exists('051556006'))   # exists
-    print(db.customer_exists('000000000'))   # does not exist
-    print(db.get_customer('051556006'))      # the details
-    print(db.get_customer('000000000'))      # None
-    print(db.add_customer('Test', 'User', '099999999'))      # True - added, without age
-    print(db.add_customer('Test', 'User', '099999999', 30))  # False - already exists
-    print(db.get_customer('099999999'))                      # the new customer
+    print(db.get_customer('099999999'))                        # before
+    print(db.update_customer('099999999', 'Test', 'Updated', 31))  # True
+    print(db.get_customer('099999999'))                        # after
+    print(db.update_customer('000000000', 'No', 'One', 20))    # False - no such customer
