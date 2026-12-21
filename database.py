@@ -9,8 +9,15 @@ class Database:
         cur = self.con.execute('SELECT id FROM Contacts WHERE phone = ?', (phone,))
         return cur.fetchone() is not None
 
+    def get_customer(self, phone):
+        cur = self.con.execute(
+            'SELECT first_name, last_name, phone, age FROM Contacts WHERE phone = ?', (phone,))
+        return cur.fetchone()
+
 
 if __name__ == "__main__":
     db = Database()
-    print(db.customer_exists('051556006'))   # exists (Carmel Katsav)
+    print(db.customer_exists('051556006'))   # exists
     print(db.customer_exists('000000000'))   # does not exist
+    print(db.get_customer('051556006'))      # the details
+    print(db.get_customer('000000000'))      # None
