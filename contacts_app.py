@@ -1,5 +1,5 @@
-from PySide6.QtWidgets import QApplication, QWidget, QPushButton, QLabel, QLineEdit, QSpinBox, QDoubleSpinBox, QTextEdit, QSlider
-from PySide6.QtWidgets import QMessageBox
+from PySide6.QtWidgets import QApplication, QWidget, QFrame, QPushButton, QLabel, QLineEdit, QSpinBox
+from PySide6.QtWidgets import QFormLayout, QHBoxLayout, QVBoxLayout, QMessageBox
 from database import Database
 
 
@@ -10,51 +10,60 @@ class SQLBasicsSk(QWidget):
         self.setup_ui()
 
     def setup_ui(self):
-        self.setWindowTitle('SQL Basics')
-        self.setGeometry(851, 200, 358, 283)
+        self.setObjectName('contactsWindow')
+        self.setWindowTitle('Contacts')
+        self.resize(440, 400)
 
-        self.first_name = QLineEdit('', self)
-        self.first_name.setGeometry(110, 20, 100, 30)
+        title = QLabel('Contacts')
+        title.setObjectName('titleLabel')
 
-        self.first_name_label = QLabel('First Name', self)
-        self.first_name_label.setGeometry(10, 20, 99, 30)
+        self.phone = QLineEdit()
+        self.first_name = QLineEdit()
+        self.last_name = QLineEdit()
 
-        self.last_name = QLineEdit('', self)
-        self.last_name.setGeometry(110, 70, 100, 30)
+        self.age = QSpinBox()
+        self.age.setRange(0, 200)
+        self.age.setButtonSymbols(QSpinBox.NoButtons)
 
-        self.phone = QLineEdit('', self)
-        self.phone.setGeometry(110, 120, 100, 30)
-
-        self.age = QSpinBox(self)
-        self.age.setGeometry(110, 170, 100, 30)
-        self.age.setMinimum(0)
-        self.age.setMaximum(200)
-        self.age.setValue(0)
-
-        self.last_name_label = QLabel('Last Name', self)
-        self.last_name_label.setGeometry(10, 70, 100, 30)
-
-        self.phone_label = QLabel('Phone', self)
-        self.phone_label.setGeometry(10, 120, 100, 30)
-
-        self.age_label = QLabel('Age', self)
-        self.age_label.setGeometry(10, 170, 100, 30)
-
-        self.search_by_phone_button = QPushButton('Search By Phone', self)
-        self.search_by_phone_button.setGeometry(220, 120, 120, 30)
-        self.search_by_phone_button.setCheckable(False)
+        self.search_by_phone_button = QPushButton('Search By Phone')
+        self.search_by_phone_button.setObjectName('searchButton')
         self.search_by_phone_button.clicked.connect(self.search_by_phone)
 
-        self.add_new_button = QPushButton('Add', self)
-        self.add_new_button.setGeometry(10, 240, 100, 30)
-        self.add_new_button.setCheckable(False)
+        self.add_new_button = QPushButton('Add')
+        self.add_new_button.setObjectName('addButton')
         self.add_new_button.clicked.connect(self.add_new)
 
-        self.update_button = QPushButton('Update', self)
-        self.update_button.setGeometry(130, 240, 100, 30)
-        self.update_button.setCheckable(False)
+        self.update_button = QPushButton('Update')
+        self.update_button.setObjectName('updateButton')
         self.update_button.clicked.connect(self.update_details)
 
+        phone_row = QHBoxLayout()
+        phone_row.addWidget(self.phone)
+        phone_row.addWidget(self.search_by_phone_button)
+
+        panel = QFrame()
+        panel.setObjectName('formPanel')
+        form = QFormLayout(panel)
+        form.setContentsMargins(20, 20, 20, 20)
+        form.setSpacing(14)
+        form.addRow('Phone', phone_row)
+        form.addRow('First Name', self.first_name)
+        form.addRow('Last Name', self.last_name)
+        form.addRow('Age', self.age)
+
+        buttons_row = QHBoxLayout()
+        buttons_row.addWidget(self.add_new_button)
+        buttons_row.addWidget(self.update_button)
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 20, 24, 24)
+        layout.setSpacing(16)
+        layout.addWidget(title)
+        layout.addWidget(panel)
+        layout.addLayout(buttons_row)
+
+        with open('contacts.qss') as f:
+            self.setStyleSheet(f.read())
 
     def search_by_phone(self):
         customer = self.db.get_customer(self.phone.text())
@@ -90,4 +99,9 @@ class SQLBasicsSk(QWidget):
         else:
             QMessageBox.warning(self, 'Update', 'Customer not found')
 
-    
+
+if __name__ == '__main__':
+    app = QApplication()
+    window = SQLBasicsSk()
+    window.show()
+    app.exec()
