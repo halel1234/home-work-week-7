@@ -24,6 +24,15 @@ class Database:
                 (first_name, last_name, phone, age))
         return True
 
+    def update_customer(self, phone, first_name, last_name, age=None):
+        if not self.customer_exists(phone):
+            return False
+        with self.con:
+            self.con.execute(
+                'UPDATE Contacts SET first_name = ?, last_name = ?, age = ? WHERE phone = ?',
+                (first_name, last_name, age, phone))
+        return True
+
 
 if __name__ == "__main__":
     db = Database(':memory:')
@@ -36,6 +45,7 @@ if __name__ == "__main__":
             age INTEGER
         )
     ''')
-    print(db.add_customer('Dana', 'Levi', '099999999'))
-    print(db.add_customer('Dana', 'Levi', '099999999'))
+    db.add_customer('Dana', 'Levi', '099999999')
+    print(db.update_customer('099999999', 'Dana', 'Cohen', 30))
     print(db.get_customer('099999999'))
+    print(db.update_customer('000000000', 'Dana', 'Cohen', 30))
